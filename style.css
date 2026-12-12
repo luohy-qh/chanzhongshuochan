@@ -125,6 +125,40 @@ body {
     color: white;
 }
 
+/* 唯识与禅 栏目 */
+.nav-drop-trigger {
+    cursor: pointer;
+    display: inline-block;
+}
+
+.nav-drop-menu {
+    min-width: 300px;
+}
+
+.nav-drop-item {
+    color: white;
+    display: block;
+    padding: 12px 16px;
+    font-size: 14px;
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.nav-drop-item:first-child {
+    padding-top: 16px;
+}
+
+.nav-drop-item:hover {
+    background-color: #6a6a6a;
+}
+
+.nav-drop-desc {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    color: #cfcfcf;
+}
+
 .header-right {
     display: flex;
     align-items: center;
