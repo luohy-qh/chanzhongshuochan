@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>禅与坐 · 缠中说禅教你打坐</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-color: #F7F5EB;
@@ -48,7 +45,7 @@
         }
 
         body {
-            font-family: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
+            font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', '宋体', serif;
             background-color: var(--bg-color);
             color: var(--text-color);
             line-height: 2;
@@ -216,7 +213,7 @@
         .page-header::before {
             content: "禅";
             display: block;
-            font-family: 'ZCOOL XiaoWei', serif;
+            font-family: 'ZCOOL XiaoWei', 'STKaiti', 'KaiTi', '楷体', 'Noto Serif SC', serif;
             font-size: 80px;
             color: var(--accent);
             opacity: 0.15;
@@ -228,7 +225,7 @@
         }
 
         .page-header h1 {
-            font-family: 'ZCOOL XiaoWei', serif;
+            font-family: 'ZCOOL XiaoWei', 'STKaiti', 'KaiTi', '楷体', 'Noto Serif SC', serif;
             font-size: 36px;
             font-weight: 400;
             color: var(--accent);
@@ -285,7 +282,7 @@
         }
 
         .article-number {
-            font-family: 'ZCOOL XiaoWei', serif;
+            font-family: 'ZCOOL XiaoWei', 'STKaiti', 'KaiTi', '楷体', 'Noto Serif SC', serif;
             font-size: 14px;
             color: var(--accent2);
             margin-bottom: 8px;
@@ -339,7 +336,7 @@
         }
 
         .article-content h2 {
-            font-family: 'ZCOOL XiaoWei', serif;
+            font-family: 'ZCOOL XiaoWei', 'STKaiti', 'KaiTi', '楷体', 'Noto Serif SC', serif;
             font-size: 28px;
             color: var(--accent);
             text-align: center;
@@ -2349,25 +2346,37 @@
             }
         }
 
-        // 监听滚动更新侧边栏高亮
-        window.addEventListener('scroll', () => {
-            const sections = ['s1', 's2', 's2a', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10', 's11', 's12', 's13', 's14', 's15', 's16', 's16a', 's17', 's18', 's19', 's20', 's21', 's21a', 's21b', 's22', 's23', 's24', 's24a', 's25', 's26', 's27', 's28', 's28a', 's28b', 's29', 's30', 's31'];
+        // 监听滚动更新侧边栏高亮（rAF 节流，仅在高亮变化时更新 DOM）
+        const sectionIds = ['s1', 's2', 's2a', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10', 's11', 's12', 's13', 's14', 's15', 's16', 's16a', 's17', 's18', 's19', 's20', 's21', 's21a', 's21b', 's22', 's23', 's24', 's24a', 's25', 's26', 's27', 's28', 's28a', 's28b', 's29', 's30', 's31'];
+        const sectionEls = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
+        const sidebarLinks = Array.from(document.querySelectorAll('.sidebar-nav a'));
+        let activeSection = null;
+        let scrollTicking = false;
+
+        function updateActiveOnScroll() {
             let current = '';
-            sections.forEach(section => {
-                const element = document.getElementById(section);
-                if (element) {
-                    const rect = element.getBoundingClientRect();
-                    if (rect.top <= 100) {
-                        current = section;
-                    }
+            for (let i = 0; i < sectionEls.length; i++) {
+                if (sectionEls[i].getBoundingClientRect().top <= 200) {
+                    current = sectionEls[i].id;
+                } else {
+                    break;
                 }
-            });
-            if (current) {
-                document.querySelectorAll('.sidebar-nav a').forEach(link => link.classList.remove('active'));
-                const activeLink = document.querySelector('.sidebar-nav a[href="#' + current + '"]');
-                if (activeLink) activeLink.classList.add('active');
             }
-        });
+            if (!current || current === activeSection) return;
+            activeSection = current;
+            sidebarLinks.forEach(link => {
+                link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+            });
+        }
+
+        window.addEventListener('scroll', () => {
+            if (scrollTicking) return;
+            scrollTicking = true;
+            requestAnimationFrame(() => {
+                scrollTicking = false;
+                updateActiveOnScroll();
+            });
+        }, { passive: true });
 
         updateActiveSidebar();
 

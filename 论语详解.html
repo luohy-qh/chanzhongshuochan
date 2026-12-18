@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>《论语》详解7 - 学而与闻道</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-color: #F7F5EB;
@@ -47,7 +44,7 @@
         }
 
         body {
-            font-family: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
+            font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', '宋体', serif;
             background-color: var(--bg-color);
             color: var(--text-color);
             line-height: 1.9;
@@ -177,7 +174,7 @@
             text-decoration: none;
             font-size: 14px;
             border-left: 3px solid transparent;
-            transition: all 0.2s ease;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         }
 
         .sidebar-nav a:hover {
@@ -233,6 +230,13 @@
         .chapter-section {
             margin-bottom: 80px;
             scroll-margin-top: 100px;
+            content-visibility: auto;
+            contain-intrinsic-size: auto 1200px;
+        }
+
+        /* 锚点跳转时临时完整渲染，保证定位准确 */
+        html.measure-all .chapter-section {
+            content-visibility: visible;
         }
 
         .chapter-divider {
@@ -11331,27 +11335,37 @@
             localStorage.setItem('theme', theme);
         }
 
-        const sections = document.querySelectorAll('.chapter-section');
-        const navLinks = document.querySelectorAll('.sidebar-nav a[href^="#"]');
+        const sections = Array.from(document.querySelectorAll('.chapter-section'));
+        const navLinks = Array.from(document.querySelectorAll('.sidebar-nav a[href^="#"]'));
+        let activeId = null;
+        let ticking = false;
 
         function updateActiveNav() {
             let current = '';
-            sections.forEach(section => {
-                const sectionTop = section.offsetTop;
-                if (window.scrollY >= sectionTop - 150) {
-                    current = section.getAttribute('id');
+            for (let i = 0; i < sections.length; i++) {
+                if (sections[i].getBoundingClientRect().top <= 200) {
+                    current = sections[i].id;
+                } else {
+                    break;
                 }
-            });
-
+            }
+            if (current === activeId) return;
+            activeId = current;
             navLinks.forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href') === '#' + current) {
-                    link.classList.add('active');
-                }
+                link.classList.toggle('active', link.getAttribute('href') === '#' + current);
             });
         }
 
-        window.addEventListener('scroll', updateActiveNav);
+        window.addEventListener('scroll', function() {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(function() {
+                ticking = false;
+                updateActiveNav();
+            });
+        }, { passive: true });
+
+        updateActiveNav();
 
         navLinks.forEach(link => {
             link.addEventListener('click', function(e) {
@@ -11359,7 +11373,14 @@
                 const targetId = this.getAttribute('href');
                 const target = document.querySelector(targetId);
                 if (target) {
+                    document.documentElement.classList.add('measure-all');
                     target.scrollIntoView();
+                    requestAnimationFrame(function() {
+                        requestAnimationFrame(function() {
+                            document.documentElement.classList.remove('measure-all');
+                            updateActiveNav();
+                        });
+                    });
                 }
             });
         });
